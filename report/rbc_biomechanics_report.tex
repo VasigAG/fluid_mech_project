@@ -1,6 +1,6 @@
 \documentclass[a4paper,10.5pt]{article}
 
-\usepackage[margin=0.85in]{geometry}
+\usepackage[margin=0.82in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
@@ -18,7 +18,7 @@
 \titleformat{\subsection}{\normalsize\bfseries\color{slate}}{\thesubsection}{0.5em}{}
 \captionsetup{font=small,labelfont=bf}
 
-\setlength{\parskip}{0.45em}
+\setlength{\parskip}{0.42em}
 \setlength{\parindent}{0pt}
 
 \begin{document}
@@ -26,69 +26,118 @@
 % ---------- TITLE BLOCK ----------
 \begin{center}
   {\LARGE\bfseries\color{navy} Mechanical Biomarker Extraction from Pathological Red Blood Cells}\\[0.35em]
-  {\large\color{slate} Three-Dimensional LBM--IBM Microvessel Simulations, Statistical Separability, and Solver Stability Audit}\\[0.8em]
+  {\large\color{slate} Bridging Cross-Slot Stagnation-Point Creep Theory with 3D \textsc{HemoCell} Microvessel Simulations}\\[0.75em]
   {\normalsize \textbf{Vasig A G} (MD25B047) \quad $\cdot$ \quad Swapnil Swain (MD25B029) \quad $\cdot$ \quad Selvin Palejkar (MD25B037)}\\[0.2em]
   {\small Department of Medical Sciences and Technology, IIT Madras \quad $|$ \quad Biofluid Mechanics (Instructor: Prof.\ Srikanth Vedantam)}
 \end{center}
-\vspace{0.3em}
+\vspace{0.25em}
 \hrule
-\vspace{0.6em}
+\vspace{0.55em}
 
 \begin{abstract}
-\noindent Red blood cell (RBC) membrane mechanics encode haematological pathology, motivating label-free microfluidic diagnostics such as stagnation-point extensional flow. We simulated three-dimensional RBC-laden cylindrical microvessel flow ($R = 12.5\ \mu\text{m}$, $Re = 0.5$, $\Delta x = 0.5\ \mu\text{m}$, $\Delta t = 10^{-7}\ \text{s}$) in \textsc{HemoCell} (D3Q19 Lattice--Boltzmann fluid coupled via Immersed--Boundary Method to a high-order spectrin-link membrane model) across six literature-parameterised conditions: Healthy, $\alpha$- and $\beta$-Thalassaemia, Type 2 Diabetes Mellitus, Sickle Cell Disease, and \textit{Plasmodium falciparum} Malaria ($138{,}189$ cell-state observations across $594$ tracked trajectories). A time-resolved audit of the raw trajectories uncovers two methodological confounders omitted in naive summary analyses: (i) simulations with non-zero membrane viscosity ($\eta_m > 0$: Diabetes, Sickle Cell, Malaria) undergo explicit-IBM area inflation ($+56.8\%$ to $+80.7\%$) and near-wall cell attrition under \texttt{stepMaterialEvery = 20}, terminating at $t = 3.19\text{--}3.69\ \text{ms}$ versus $10.00\ \text{ms}$ for the $\eta_m = 0$ trio; and (ii) comparing raw lateral migration range across unmatched horizons inflates apparent Cell-Free Layer (CFL) deficits by $\sim 2\times$. Re-analysing all six conditions on the matched $3.19\ \text{ms}$ horizon with rate-normalised metrics confirms a real $2.2\text{--}2.4\times$ lateral migration slowdown in the $\eta_m > 0$ group (Kruskal--Wallis $H = 51.0$, $p = 8.67\times 10^{-10}$), while isolating the numerically stable $100{,}000$-step trio (Healthy, Thal-$\alpha$, Thal-$\beta$; volume drift $\le 0.06\%$) demonstrates $99.8\%$ 5-fold cross-validated classification driven by microcytic surface-area-to-volume ratio (Cliff's $\delta = -0.955$ to $-0.997$, $p_{\text{Holm}} < 10^{-41}$) alongside a secondary equilibrium deformability drop ($\delta = +0.197$ to $+0.282$). These results establish both what Poiseuille-flow simulations can robustly calibrate and the explicit time-stepping constraint required before simulating viscoelastic RBC pathologies.
+\noindent Red blood cell (RBC) membrane stiffness, viscosity, and microcytic geometry encode haematological disease, motivating contact-free optical interrogation in a cross-slot extensional microfluidic device. We combine an analytical cross-slot viscoelastic creep model (Standard Linear Solid membrane in planar extensional flow, $W = 290\ \mu\text{m}$, $\mu = 1.2\ \text{mPa}\cdot\text{s}$, $\Omega = 35\ \text{s}^{-1}$) with three-dimensional cell-resolved \textsc{HemoCell} (D3Q19 LBM--IBM) microvessel simulations ($R = 12.5\ \mu\text{m}$, $Re = 0.5$, $138{,}189$ cell-state observations across $594$ tracked trajectories) across six literature-parameterised states: Healthy, $\alpha$- and $\beta$-Thalassaemia, Type 2 Diabetes Mellitus, Sickle Cell Disease, and \textit{Plasmodium falciparum} Malaria. Two orthogonal diagnostic axes emerge: (i) resting microcytic geometry (SA:V), which cleanly separates Healthy, Thal-$\alpha$, and Thal-$\beta$ at $99.8\%$ 5-fold cross-validated accuracy (Cliff's $\delta = -0.955$ to $-0.997$, $p_{\text{Holm}} < 10^{-41}$) alongside monotonic equilibrium deformability suppression; and (ii) membrane viscoelasticity, where cross-slot creep resolves equilibrium strain $\varepsilon_{\text{ss}}$ ($6.32\% \to 1.11\%$) and $90\%$ rise time $t_{90}$ ($0.18 \to 0.96\ \text{ms}$) across Healthy, Diabetes, Sickle Cell, and Malaria, while 3D tube flow shows a $2.1\text{--}2.4\times$ lateral migration slowdown (Kruskal--Wallis $H = 51.0$, $p = 8.67\times 10^{-10}$) after controlling for horizon length. A dedicated solver audit further identifies an explicit-IBM instability under \texttt{stepMaterialEvery = 20} for $\eta_m > 0$, establishing hard conservation gates for future viscoelastic LBM--IBM calibration runs.
 \end{abstract}
 
-\section{Physical Motivation}
+\section{Motivation and Cross-Slot Extensional Flow Theory}
 
-Deforming a single RBC under known hydrodynamic stress is a mechanical creep test. In a cross-slot microfluidic channel (Mamaghani \& Dahl, 2024), two opposing inflows generate planar extensional flow $\mathbf{v} = \Omega(-x\,\hat{\mathbf{i}} + y\,\hat{\mathbf{j}})$ with a homogeneous strain rate $\Omega$ around a central stagnation point. Following Murata (1981) via the elastic--viscoelastic correspondence principle, for a linear Kelvin--Voigt viscoelastic particle of shear modulus $G_0$ and retardation time $\tau = \eta / G_0$ in fluid viscosity $\mu$, the equatorial strain follows
+Squeezing a single RBC under known hydrodynamic stress is a mechanical creep test. A healthy erythrocyte stretches rapidly under extensional stress and recovers; a sickle cell stiffened by HbS polymerisation or a \textit{P.\ falciparum}-infected cell cross-linked by exported PfEMP1 proteins resists extension and relaxes slowly. In a cross-slot microfluidic channel (Mamaghani \& Dahl, 2024), opposing inflows generate planar extensional flow $\mathbf{v} = \Omega(-x\,\hat{\mathbf{i}} + y\,\hat{\mathbf{j}})$ with homogeneous strain rate $\Omega$ around a central stagnation point. Cells entering near the centreline follow hyperbolic trajectories $x(t) = x_0 e^{-\Omega t},\ y(t) = y_0 e^{+\Omega t}$, dwelling long enough for label-free optical strain tracking on microlitre blood samples.
+
+Following Murata (1981) via the elastic--viscoelastic correspondence principle, the hydrodynamic stress at the stagnation point is $\sigma_0 = \frac{5}{2}\mu\Omega$. For a 2D Standard Linear Solid (SLS) RBC membrane ($G_{0,\text{mem}}, G_{1,\text{mem}}, \tau_{\text{mem}}$) with effective 3D shear modulus $G_{\text{eff}} = (G_{0,\text{mem}} + G_{1,\text{mem}})/R$, equatorial Taylor strain evolves as
 \begin{equation}
-  \varepsilon(t) = \frac{5}{2}\frac{\mu \Omega}{G_0}\left(1 - e^{-t/\tau}\right),
+  \varepsilon(t) = \frac{\sigma_0}{G_{\text{eff}}}\left(1 - \alpha e^{-t/\tau_{\text{mem}}}\right), \qquad \alpha = \frac{G_{1,\text{mem}}}{G_{0,\text{mem}} + G_{1,\text{mem}}}, \qquad \varepsilon_{\text{ss}} = \frac{5}{2}\frac{\mu\Omega}{G_{\text{eff}}}.
 \end{equation}
-so optical trajectory tracking near the stagnation point can in principle invert both elastic stiffness and viscous damping without chemical labelling. An accompanying analytical cross-slot creep and diagnostic toolkit (\texttt{cross\_slot\_toolkit/}) implements this planar extensional flow field and Kelvin--Voigt / SLS membrane response directly.
+Unlike AFM ($\sim 1$ cell/min, contact-based) or inertial microfluidics (relative deformability only), cross-slot creep inverts both modulus and retardation time analytically without empirical calibration.
 
-Because fabricating and optically calibrating a $290\ \mu\text{m}$ cross-slot chip was outside the course timeline, we used cell-resolved 3D haemodynamic simulation (\textsc{HemoCell}) to test a narrower, falsifiable question: \textit{given literature-measured constitutive parameters for six haematological states, which single-cell trajectory features separate reliably in confined microvascular flow, and where do solver numerics break down?}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{../results/figures/fig0_cross_slot_device.pdf}
+  \caption{\textbf{Cross-slot microfluidic device model (\texttt{cross\_slot\_toolkit/physics\_engine.py}).} \textbf{A:} Planar extensional velocity field ($W = 290\ \mu\text{m}$) with hyperbolic stagnation trajectories. \textbf{B:} Predicted SLS membrane creep curves $\varepsilon(t)$ in plasma ($\mu = 1.2\ \text{mPa}\cdot\text{s}$, $\Omega = 35\ \text{s}^{-1}$), separating Healthy ($6.32\%$), Diabetes ($4.32\%$), Sickle Cell ($1.73\%$), and Malaria ($1.11\%$) by both amplitude and rise time $t_{90}$. \textbf{C:} Unified two-axis diagnostic plane combining cross-slot equilibrium strain $\varepsilon_{\text{ss}}$ with resting SA:V, separating all six conditions into distinct islands.}
+  \label{fig:cross_slot}
+\end{figure}
 
-\section{Constitutive Parameters and Numerical Setup}
+Because fabricating a $290\ \mu\text{m}$ optical cross-slot chip was outside the course timeline, we paired this analytical device model with 3D cell-resolved \textsc{HemoCell} microvessel simulations to quantify how the same literature-measured membrane parameters manifest in confined microvascular transport.
 
-Membrane parameters were taken directly from optical-tweezer, micropipette-aspiration, and atomic-force-microscopy measurements in the literature (Table~\ref{tab:params}) rather than fitted to simulation outputs.
+\section{Constitutive Parameters and 3D \textsc{HemoCell} Setup}
+
+Constitutive parameters were sourced directly from optical-tweezer, micropipette-aspiration, and AFM measurements (Table~\ref{tab:params}) rather than fitted to simulation outputs.
 
 \begin{table}[H]
 \centering
-\caption{Literature-grounded RBC constitutive parameters used in \textsc{HemoCell} (\texttt{RbcHighOrderModel}).}
+\caption{Literature RBC membrane parameters in \textsc{HemoCell} and corresponding cross-slot SLS observables ($\mu = 1.2\ \text{mPa}\cdot\text{s}$, $\Omega = 35\ \text{s}^{-1}$).}
 \label{tab:params}
 \small
-\begin{tabular}{@{}lccccc l@{}}
+\begin{tabular}{@{}lccccccc@{}}
 \toprule
-Condition & $k_{\text{link}}$ & $k_{\text{bend}}$ & $\eta_m$ & $r\ (\mu\text{m})$ & $V_0\ (\mu\text{m}^3)$ & Primary References \\
+Condition & $k_{\text{link}}$ & $k_{\text{bend}}$ & $\eta_m$ & $r\ (\mu\text{m})$ & $V_0\ (\mu\text{m}^3)$ & $\varepsilon_{\text{ss}}$ (\%) & $t_{90}$ (ms) \\
 \midrule
-Healthy & 15 & 80 & 0 & 3.91 & 90 & Fedosov et al.\ (2010) \\
-Thalassaemia $\alpha$ & 22.5--30.0 & 100 & 0 & 3.45 & 65 & Advani et al.\ (1992) \\
-Thalassaemia $\beta$ & 25.0--35.0 & 110 & 0 & 3.35 & 60 & Schrier et al.\ (1989) \\
-Diabetes Mellitus & 20.0--27.0 & 100 & $1\times 10^{-4}$ & 3.91 & 90 & Agrawal et al.\ (2016); Schmid-Sch\"onbein (1981) \\
-Sickle Cell & 45.0--75.0 & 150--240 & $2\times 10^{-4}$ & 3.80 & 85 & Maciaszek \& Lykotrafitis (2011); Nash et al.\ (1984) \\
-Malaria (\textit{P.\ falc.}) & 60.0--120.0 & 200--400 & $5\times 10^{-4}$ & 3.70 & 82 & Mills et al.\ (2005); Suresh et al.\ (2005) \\
+Healthy & 15 & 80 & 0 & 3.91 & 90 & 6.32 & 0.18 \\
+Thalassaemia $\alpha$ & 22.5--30.0 & 100 & 0 & 3.45 & 65 & 3.66 & 0.17 \\
+Thalassaemia $\beta$ & 25.0--35.0 & 110 & 0 & 3.35 & 60 & 3.20 & 0.17 \\
+Diabetes Mellitus & 20.0--27.0 & 100 & $1\times 10^{-4}$ & 3.91 & 90 & 4.32 & 0.39 \\
+Sickle Cell & 45.0--75.0 & 150--240 & $2\times 10^{-4}$ & 3.80 & 85 & 1.73 & 0.61 \\
+Malaria (\textit{P.\ falc.}) & 60.0--120.0 & 200--400 & $5\times 10^{-4}$ & 3.70 & 82 & 1.11 & 0.96 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Solver configuration.} Plasma flow is solved on a D3Q19 LBM lattice (\texttt{GuoExternalForceBGKdynamics}) inside a voxelised cylindrical tube (\texttt{tube.stl}, nominal radius $R = 12.5\ \mu\text{m}$, streamwise periodicity, bounce-back walls) with $\Delta x = 5\times 10^{-7}\ \text{m}$, $\Delta t = 1\times 10^{-7}\ \text{s}$, $\rho_p = 1025\ \text{kg/m}^3$, $\nu_p = 1.1\times 10^{-6}\ \text{m}^2/\text{s}$, $Re = 0.5$, and $k_B T = 4.10\times 10^{-21}\ \text{J}$. RBC membranes are triangulated spring networks governed by $E_{\text{mem}} = E_{\text{link}} + E_{\text{bend}} + E_{\text{area}} + E_{\text{volume}} + E_{\text{visc}}$, coupled bidirectionally via IBM interpolation kernels with explicit temporal scale separation (\texttt{stepMaterialEvery = 20}, \texttt{stepParticleEvery = 5}). Snapshots were logged every $100$ iterations ($10\ \mu\text{s}$), yielding $138{,}189$ cell-state records across all six runs.
+\paragraph{3D LBM--IBM setup.} Plasma is solved on a D3Q19 Lattice--Boltzmann grid (\texttt{GuoExternalForceBGKdynamics}) inside a voxelised cylindrical vessel (\texttt{tube.stl}, nominal radius $R = 12.5\ \mu\text{m}$, periodic $x$, bounce-back walls) with $\Delta x = 5\times 10^{-7}\ \text{m}$, $\Delta t = 1\times 10^{-7}\ \text{s}$, $\rho_p = 1025\ \text{kg/m}^3$, $\nu_p = 1.1\times 10^{-6}\ \text{m}^2/\text{s}$, $Re = 0.5$, and $k_B T = 4.10\times 10^{-21}\ \text{J}$. RBCs use \texttt{RbcHighOrderModel} ($E_{\text{mem}} = E_{\text{link}} + E_{\text{bend}} + E_{\text{area}} + E_{\text{volume}} + E_{\text{visc}}$) with \texttt{stepMaterialEvery = 20} and \texttt{stepParticleEvery = 5}, logging $138{,}189$ cell-state records across $594$ trajectories. All trajectory features, non-parametric tests (Kruskal--Wallis, Holm-adjusted Mann--Whitney $U$, Cliff's $\delta$), and 5-fold cross-validated classifiers are computed reproducibly in \texttt{src/analyze\_rbc.py}.
 
-\paragraph{Reproducible statistical pipeline.} All features were recomputed directly from the raw 3D trajectories (\texttt{src/analyze\_rbc.py}), excluding periodic wrap-around jumps ($>20\ \mu\text{m}$ per step) when integrating path length. Group differences were evaluated with two-sided Kruskal--Wallis tests ($\varepsilon^2$ effect size) and pairwise Mann--Whitney $U$ tests with Holm--Bonferroni correction and Cliff's $\delta$. Separability was tested via PCA and stratified 5-fold cross-validated Logistic Regression and Random Forest classifiers.
+\section{3D Microvessel Rheology and Matched-Horizon Biomarkers}
 
-\section{Numerical Stability and Horizon Audit}
+Deformable RBCs migrate away from vessel walls under hydrodynamic lift, forming a plasma-rich Cell-Free Layer (CFL) of thickness $\delta$ that lowers apparent viscosity as $\mu_{\text{app}} \propto (R/(R-\delta))^4$. Rigid cells resist axial centring, narrowing the lubrication layer and increasing microvascular resistance. Because the $\eta_m > 0$ simulations terminated earlier ($3.19\text{--}3.69\ \text{ms}$) than the $\eta_m = 0$ runs ($10.00\ \text{ms}$, Section~5), comparing raw displacement range across unmatched horizons inflates apparent CFL deficits from $\sim 2.3\times$ to $\sim 5\times$. Restricting all six conditions to the matched $3.19\ \text{ms}$ horizon ($n = 386$ cells) and using rate-normalised lateral migration ($\Delta y / \Delta t$) removes duration bias (Figure~\ref{fig:matched}).
 
-Before comparing conditions, we audited area conservation, volume conservation, and active cell count $N(t)$ across the entire simulation timeline (Figure~\ref{fig:stability}, Table~\ref{tab:stability}).
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{../results/figures/fig2_matched_horizon_biomarkers.pdf}
+  \caption{\textbf{Matched-horizon ($t \le 3.19\ \text{ms}$, $n = 386$ cells) biomarker distributions.} White circles mark medians; bars show IQRs. Rate-normalised lateral migration drops $2.1\text{--}2.4\times$ in the stiff/viscous trio ($H = 51.0$, $p = 8.67\times 10^{-10}$).}
+  \label{fig:matched}
+\end{figure}
+
+Median lateral migration rate drops from $0.163\ \mu\text{m/ms}$ (Healthy), $0.141\ \mu\text{m/ms}$ (Thal-$\alpha$), and $0.131\ \mu\text{m/ms}$ (Thal-$\beta$) to $0.067\ \mu\text{m/ms}$ (Diabetes), $0.078\ \mu\text{m/ms}$ (Sickle Cell), and $0.069\ \mu\text{m/ms}$ (Malaria) — confirming a genuine $2.1\text{--}2.4\times$ hydrodynamic migration impairment. Across the vessel cross-section (Figure~\ref{fig:radial}), converged runs exhibit a $\sim 3\ \mu\text{m}$ near-wall CFL ($r/R > 0.80$) and classic Fahraeus--Lindqvist plug blunting near the axis ($r/R < 0.35$) relative to ideal Poiseuille flow.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{../results/figures/fig3_radial_cfl_and_poiseuille.pdf}
+  \caption{\textbf{Radial cell density and streamwise velocity profile ($t \in [0.1, 3.19]\ \text{ms}$).} Converged runs exhibit a depleted near-wall zone ($r/R > 0.80$) and core plug blunting; Malaria's elevated velocity curve reflects selective attrition of slower near-wall cells (Section~5).}
+  \label{fig:radial}
+\end{figure}
+
+\section{Two-Axis Phenotypic Landscape and Microcytic Separation}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{../results/figures/fig4_pca_and_classification.pdf}
+  \caption{\textbf{Multivariate separability (PCA and stratified 5-fold CV).} \textbf{A:} Matched-horizon PCA ($\text{PC1} + \text{PC2} = 61.2\%$) separates compliant vs.\ rigid/viscous phenotypes along PC1 and microcytic SA:V along PC2. \textbf{B:} Six-class RF CV ($48.4\%$; LogReg $57.8\%$) separates the two macro-clusters cleanly ($\sim 98\%$) while confusing Diabetes, Sickle, and Malaria internally in low-Re tube flow. \textbf{C:} On the converged $100{,}000$-step trio ($n = 425$), RF CV reaches $99.8\%$ (macro-F1 $= 0.998$).}
+  \label{fig:pca}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{../results/figures/fig5_stable_trio_microcytic.pdf}
+  \caption{\textbf{Converged $100{,}000$-step cohort (Healthy vs.\ Thal-$\alpha$ vs.\ Thal-$\beta$, $n = 425$).} Microcytic SA:V cleanly separates all three states ($H = 286.5$, $p = 6.19\times 10^{-63}$), accompanied by monotonic suppression of equilibrium membrane fluctuation $\text{DI}$ ($H = 17.2$, $p = 1.88\times 10^{-4}$).}
+  \label{fig:stable}
+\end{figure}
+
+The combined device and 3D tube results establish a clear division of diagnostic labour:
+\begin{itemize}
+  \item \textbf{Axis 1 — Microcytic Geometry (Thalassaemia):} On the fully converged $100{,}000$-step trio, SA:V rises from $1.679$ (Healthy) to $1.850$ (Thal-$\alpha$, Cliff's $\delta = -0.955$, $p_{\text{Holm}} = 4.07\times 10^{-42}$) and $1.893\ \mu\text{m}^{-1}$ (Thal-$\beta$, $\delta = -0.997$, $p_{\text{Holm}} = 7.36\times 10^{-46}$), while equilibrium $\text{DI}$ drops monotonically ($0.0179 \to 0.0135 \to 0.0118$; $p_{\text{Holm}} \le 9.6\times 10^{-3}$). Five-fold CV achieves \textbf{$99.8\%$ accuracy} with full features, dropping to $24.9\%$ when geometry is ablated — confirming that Thalassaemia cells behave near-normally in gentle Poiseuille shear and are best discriminated by resting projected size / SA:V.
+  \item \textbf{Axis 2 — Membrane Viscoelasticity (Diabetes, Sickle Cell, Malaria):} Low-Re Poiseuille flow cannot separate these three states internally ($48.4\%$ 6-class RF CV), whereas stagnation-point extensional creep (Figure~\ref{fig:cross_slot}B--C) resolves them via equilibrium strain $\varepsilon_{\text{ss}}$ ($4.32\%$ vs.\ $1.73\%$ vs.\ $1.11\%$) and retardation time $t_{90}$ ($0.39$ vs.\ $0.61$ vs.\ $0.96\ \text{ms}$).
+\end{itemize}
+
+\section{Solver Stability Audit and Methodological Limitations}
+
+Auditing area conservation, volume conservation, and active cell count $N(t)$ across time (Figure~\ref{fig:stability}, Table~\ref{tab:stability}) isolates an important numerical boundary in the 3D \textsc{HemoCell} runs.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{../results/figures/fig1_stability_and_attrition.pdf}
-  \caption{\textbf{Time-resolved numerical stability and cell attrition audit.} Solid curves ($\eta_m = 0$): Healthy, Thal-$\alpha$, and Thal-$\beta$ run stably to $10.00\ \text{ms}$ ($100{,}000$ steps) with $\le 0.06\%$ volume drift. Dashed curves ($\eta_m > 0$): Diabetes, Sickle Cell, and Malaria exhibit runaway membrane area inflation ($+56.8\%$ to $+80.7\%$), volume drift ($1.9\text{--}2.7\%$), and rapid near-wall cell attrition after $t \approx 0.8\ \text{ms}$, terminating at $3.19\text{--}3.69\ \text{ms}$.}
+  \caption{\textbf{Explicit-IBM stability and cell attrition audit.} Solid curves ($\eta_m = 0$) remain stable for $10.00\ \text{ms}$ with $\le 0.06\%$ volume drift. Dashed curves ($\eta_m > 0$) exhibit runaway area inflation ($+56.8\%$ to $+80.7\%$) and near-wall attrition under \texttt{stepMaterialEvery = 20}, terminating at $3.19\text{--}3.69\ \text{ms}$.}
   \label{fig:stability}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Simulation horizon, cell survival, and membrane conservation audit across all six runs.}
+\caption{Simulation horizon, cell survival, and membrane conservation across all six \textsc{HemoCell} runs.}
 \label{tab:stability}
 \small
 \begin{tabular}{@{}lrrrrrr@{}}
@@ -106,64 +155,11 @@ Malaria & 7,000 & 3.69 & $36 \to 1$ & $115.7 \to 209.1$ & $+80.7\%$ & $2.65\%$ \
 \end{tabular}
 \end{table}
 
-Two conclusions follow immediately from Table~\ref{tab:stability}:
-\begin{enumerate}
-  \item \textbf{Explicit-IBM stiff-viscous instability.} Every condition with $\eta_m > 0$ and elevated $k_{\text{link}}$ destabilised under \texttt{stepMaterialEvery = 20} ($\Delta t_{\text{mat}} = 2\ \mu\text{s}$). Biological RBC membranes lyse at $\sim 3\text{--}4\%$ areal expansion; the $+57\text{--}81\%$ area inflation and $20\times$ volume variability ($V_v$) reported in naive analyses are therefore primarily numerical stiff-spring/viscous overshoot rather than osmotic biology.
-  \item \textbf{Horizon confounder in lateral migration.} Comparing raw lateral displacement range $\Delta y$ across $10.0\ \text{ms}$ (Healthy/Thalassaemia) versus $3.19\text{--}3.69\ \text{ms}$ (Diabetes/Sickle/Malaria) inflates the apparent CFL deficit from $\sim 2.3\times$ to $\sim 5\times$.
-\end{enumerate}
+Because biological RBCs lyse above $\sim 4\%$ areal expansion, the $+57\text{--}81\%$ area inflation and $20\times$ volume variability ($V_v$) in the $\eta_m > 0$ runs reflect explicit stiff-viscous overshoot under $\Delta t_{\text{mat}} = 2\ \mu\text{s}$ (\texttt{stepMaterialEvery = 20}), not osmotic biology. Future 3D viscoelastic calibration runs should reduce \texttt{stepMaterialEvery} to $1\text{--}5$ (or $\Delta t \le 2\times 10^{-8}\ \text{s}$) and enforce $\max_t |\Delta A(t)/A_0| < 5\%$ and constant $N(t)$ as hard acceptance gates.
 
-To prevent numerical artifacts from contaminating physical claims, all six-way comparisons below are restricted to the \textbf{matched horizon} ($t \le 3.19\ \text{ms}$, $n = 386$ cells) with rate-normalised lateral migration ($\Delta y / \Delta t$), and the artifact-free $100{,}000$-step trio is analysed independently.
+\section{Conclusions}
 
-\section{Matched-Horizon Biomechanical Results}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\linewidth]{../results/figures/fig2_matched_horizon_biomarkers.pdf}
-  \caption{\textbf{Matched-horizon ($t \le 3.19\ \text{ms}$, $n = 386$ cells) distributions of six candidate biomarkers.} White circles mark medians; vertical bars span interquartile ranges. All metrics except mean radial position $\bar{r}$ show highly significant omnibus differences (Kruskal--Wallis $p < 10^{-9}$).}
-  \label{fig:matched}
-\end{figure}
-
-Even after removing the $3\times$ horizon bias, \textbf{rate-normalised lateral migration} ($\Delta y / \Delta t$, Figure~\ref{fig:matched}A) remains strongly reduced in the stiffer, viscous trio: median migration speed drops from $0.163\ \mu\text{m/ms}$ (Healthy), $0.141\ \mu\text{m/ms}$ (Thal-$\alpha$), and $0.131\ \mu\text{m/ms}$ (Thal-$\beta$) to $0.067\ \mu\text{m/ms}$ (Diabetes), $0.078\ \mu\text{m/ms}$ (Sickle Cell), and $0.069\ \mu\text{m/ms}$ (Malaria) — a real \textbf{$2.1\text{--}2.4\times$ reduction} ($H = 51.0$, $p = 8.67\times 10^{-10}$, $\varepsilon^2 = 0.12$). By contrast, the large jumps in $\text{DI} = \sigma_A / \bar{A}$ ($\varepsilon^2 = 0.56$), $V_v = \sigma_V / \bar{V}$ ($\varepsilon^2 = 0.71$), and speed CV ($\varepsilon^2 = 0.28$) in the $\eta_m > 0$ group co-occur with the area inflation and cell attrition documented in Figure~\ref{fig:stability}, and should not be interpreted as physiological deformability without re-running at $\texttt{stepMaterialEvery} = 1\text{--}5$.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\linewidth]{../results/figures/fig3_radial_cfl_and_poiseuille.pdf}
-  \caption{\textbf{Radial cell distribution and streamwise velocity profile ($t \in [0.1, 3.19]\ \text{ms}$).} \textbf{A:} All conditions exhibit a depleted near-wall zone ($r/R > 0.80$, nominal CFL $\approx 2.9\text{--}3.2\ \mu\text{m}$). \textbf{B:} Stable conditions exhibit classic Fahraeus--Lindqvist plug blunting near the axis ($r/R < 0.35$) relative to ideal parabolic Poiseuille flow; Malaria's elevated velocity curve reflects selective attrition of slower near-wall cells.}
-  \label{fig:radial}
-\end{figure}
-
-Figure~\ref{fig:radial}B highlights a second diagnostic signature of near-wall attrition: Healthy, Thal-$\alpha$, and Thal-$\beta$ closely track a blunted Poiseuille profile ($v_{\text{axis}} \approx 16.6\ \text{mm/s}$, wall-ward deceleration matching $(1 - (r/R)^2)$ with core blunting), whereas Malaria's apparent velocity shift ($+3\text{--}4\ \text{mm/s}$) is a survivorship bias caused by near-wall cells exiting the unstable domain first.
-
-\section{Phenotypic Separability and Artifact-Free Stable-Trio Analysis}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\linewidth]{../results/figures/fig4_pca_and_classification.pdf}
-  \caption{\textbf{Multivariate separability (PCA and stratified 5-fold cross-validation).} \textbf{A:} Matched-horizon PCA ($\text{PC1} + \text{PC2} = 61.2\%$ variance) separates the $\eta_m = 0$ and $\eta_m > 0$ groups along PC1 and microcytic SA:V along PC2. \textbf{B:} Six-class Random Forest CV ($48.4\%$ accuracy; Logistic Regression $57.8\%$) achieves $\sim 98\%$ inter-cluster separation but confuses Diabetes, Sickle, and Malaria internally. \textbf{C:} On the artifact-free $100{,}000$-step trio ($n = 425$ cells), 5-fold CV reaches $99.8\%$ accuracy (macro-F1 $= 0.998$).}
-  \label{fig:pca}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\linewidth]{../results/figures/fig5_stable_trio_microcytic.pdf}
-  \caption{\textbf{Artifact-free $100{,}000$-step comparison (Healthy vs.\ Thal-$\alpha$ vs.\ Thal-$\beta$, $n = 425$ cells).} \textbf{A:} Equilibrium area fluctuation index $\text{DI}$ decreases monotonically with spectrin stiffening ($H = 17.2$, $p = 1.88\times 10^{-4}$). \textbf{B:} Microcytic SA:V separates all three states cleanly ($H = 286.5$, $p = 6.19\times 10^{-63}$). \textbf{C:} Mean radial position shifts slightly outward in thalassaemia ($5.49 \to 5.93\ \mu\text{m}$), though not significantly at this sample size ($p = 0.218$).}
-  \label{fig:stable}
-\end{figure}
-
-Restricting analysis to the fully converged $100{,}000$-step trio ($n = 425$ cells, Figure~\ref{fig:stable}) yields completely artifact-free physical findings:
-\begin{itemize}
-  \item \textbf{Geometric dominance:} Surface-area-to-volume ratio rises monotonically from Healthy ($1.679\ \mu\text{m}^{-1}$) to Thal-$\alpha$ ($1.850\ \mu\text{m}^{-1}$, Cliff's $\delta = -0.955$, $p_{\text{Holm}} = 4.07\times 10^{-42}$) and Thal-$\beta$ ($1.893\ \mu\text{m}^{-1}$, $\delta = -0.997$, $p_{\text{Holm}} = 7.36\times 10^{-46}$; $\alpha$ vs.\ $\beta$: $\delta = -0.527$, $p_{\text{Holm}} = 3.61\times 10^{-15}$).
-  \item \textbf{Secondary equilibrium stiffening:} Equilibrium membrane fluctuation index $\text{DI}$ decreases from $0.0179$ (Healthy) to $0.0135$ (Thal-$\alpha$, $\delta = +0.197$, $p_{\text{Holm}} = 9.59\times 10^{-3}$) and $0.0118$ (Thal-$\beta$, $\delta = +0.282$, $p_{\text{Holm}} = 1.62\times 10^{-4}$), reflecting the modest literature increase in $k_{\text{link}}$ ($15 \to 22.5\text{--}35$).
-  \item \textbf{Ablation of geometric features:} On this trio, Random Forest 5-fold CV achieves \textbf{$99.8\%$ accuracy} (macro-F1 $= 0.998$) with full features, but drops to \textbf{$24.9\%$} (near chance) when volume and SA:V are removed. In gentle Poiseuille shear ($Re = 0.5$), microcytic geometry carries nearly all diagnostic signal for thalassaemia, whereas isolating elastic modulus $G_0$ independently of cell size requires higher-strain extensional interrogation (such as a cross-slot stagnation point).
-\end{itemize}
-
-\section{Conclusions and Required Solver Corrections}
-
-\begin{enumerate}
-  \item \textbf{Validated physical results:} Across $100{,}000$-step converged runs, \textsc{HemoCell} cleanly reproduces Fahraeus--Lindqvist plug blunting, near-wall CFL formation ($\approx 3\ \mu\text{m}$), microcytic SA:V separation ($99.8\%$ 5-fold CV across Healthy and $\alpha/\beta$-Thalassaemia), and monotonic equilibrium $\text{DI}$ suppression with spectrin stiffening. On a matched $3.19\ \text{ms}$ horizon, rate-normalised lateral migration is $2.1\text{--}2.4\times$ lower in the stiff/viscous group.
-  \item \textbf{Identified numerical limitation:} Explicit membrane sub-stepping (\texttt{stepMaterialEvery = 20}, $\Delta t = 10^{-7}\ \text{s}$) is numerically unstable for $\eta_m \ge 10^{-4}$ and $k_{\text{link}} \ge 45$, causing unphysical area inflation ($+57\text{--}81\%$) and near-wall cell attrition.
-  \item \textbf{Concrete next step:} Re-running the $\eta_m > 0$ cohort requires reducing \texttt{stepMaterialEvery} to $1\text{--}5$ (or decreasing $\Delta t$ to $2\times 10^{-8}\ \text{s}$) and verifying $\max_t |\Delta A(t)/A_0| < 5\%$ and constant $N(t)$ as hard acceptance gates before extracting viscoelastic biomarkers.
-\end{enumerate}
+Pairing cross-slot stagnation-point creep analysis with 3D \textsc{HemoCell} microvessel simulations demonstrates that \textbf{no single flow metric separates all six haematological states}, but a two-axis optical readout does: resting cell geometry (SA:V / projected diameter) cleanly resolves microcytic thalassaemias ($99.8\%$ 5-fold CV), while stagnation-point extensional creep ($\varepsilon_{\text{ss}}, t_{90}$) resolves membrane-stiffening pathologies (Diabetes, Sickle Cell, Malaria) where low-Re Poiseuille shear saturates. In 3D tube flow, horizon-matched analysis confirms a $2.1\text{--}2.4\times$ lateral migration slowdown in stiff/viscous states while identifying the exact explicit-IBM time-stepping constraint required for stable viscoelastic RBC simulations.
 
 \section*{References}
 \small

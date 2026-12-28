@@ -3491,5 +3491,49 @@
         ]
       ]
     }
+  },
+  "cross_slot_device_predictions": {
+    "Healthy": {
+      "diameter_um": 7.82,
+      "G_eff_Pa": 1.6624040920716112,
+      "tau_mem_ms": 0.1,
+      "eps_ss_pct": 6.316153846153845,
+      "t90_ms": 0.1817077277212345
+    },
+    "ThalassemiaAlpha": {
+      "diameter_um": 6.9,
+      "G_eff_Pa": 2.869565217391304,
+      "tau_mem_ms": 0.1,
+      "eps_ss_pct": 3.6590909090909083,
+      "t90_ms": 0.1714798428091927
+    },
+    "ThalassemiaBeta": {
+      "diameter_um": 6.7,
+      "G_eff_Pa": 3.2835820895522385,
+      "tau_mem_ms": 0.1,
+      "eps_ss_pct": 3.1977272727272723,
+      "t90_ms": 0.16964492894237304
+    },
+    "Diabetes": {
+      "diameter_um": 7.82,
+      "G_eff_Pa": 2.429667519181586,
+      "tau_mem_ms": 0.22,
+      "eps_ss_pct": 4.32157894736842,
+      "t90_ms": 0.3863291050577147
+    },
+    "SickleCell": {
+      "diameter_um": 7.6,
+      "G_eff_Pa": 6.052631578947368,
+      "tau_mem_ms": 0.35,
+      "eps_ss_pct": 1.734782608695652,
+      "t90_ms": 0.6062140820842516
+    },
+    "Malaria": {
+      "diameter_um": 7.4,
+      "G_eff_Pa": 9.459459459459458,
+      "tau_mem_ms": 0.55,
+      "eps_ss_pct": 1.11,
+      "t90_ms": 0.9586331177822428
+    }
   }
 }

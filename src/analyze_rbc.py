@@ -16,8 +16,13 @@ Outputs:
 from __future__ import annotations
 
 import json
+import sys
 from itertools import combinations
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "cross_slot_toolkit"))
+import physics_engine as pe
 
 import matplotlib
 matplotlib.use("Agg")
@@ -33,7 +38,6 @@ from sklearn.model_selection import StratifiedKFold, cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "results"
 FIG_DIR = OUT_DIR / "figures"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -399,6 +403,92 @@ def main() -> None:
     with open(OUT_DIR / "summary_tables.json", "w") as f:
         json.dump(summary, f, indent=2)
     print(f"Saved {OUT_DIR / 'summary_tables.json'}")
+
+    # =========================================================================
+    # FIGURE 0: Cross-Slot Extensional Flow & Diagnostic Mapping (from physics_engine.py)
+    # =========================================================================
+    print("Generating Fig 0: Cross-Slot Extensional Flow & Diagnostic Map...")
+    dev = pe.DeviceParams(channel_width_um=290.0, channel_depth_um=265.0, flow_rate_mL_hr=1.0)
+    fl = pe.FluidParams(viscosity_mPas=1.2, density_kgm3=1025.0, name="Blood Plasma")
+    omega_rbc = 35.0  # s^-1, realistic plasma extensional strain rate
+    flow = pe.FlowField(dev, fl)
+    flow.Omega = omega_rbc
+    mech = pe.MechanicsEngine(fl, omega_rbc)
+
+    # Map the 6 HemoCell conditions onto SLS membrane parameters anchored to Healthy Gs = 2.5 uN/m
+    sls_conditions = {
+        "Healthy":          pe.ParticleParams("Healthy",          7.82, PALETTE["Healthy"],          "o", use_membrane=True, G0_mem_uNm=2.5,  G1_mem_uNm=4.0,  tau_mem_ms=0.10),
+        "ThalassemiaAlpha": pe.ParticleParams("Thalassaemia α",   6.90, PALETTE["ThalassemiaAlpha"], "o", use_membrane=True, G0_mem_uNm=4.4,  G1_mem_uNm=5.5,  tau_mem_ms=0.10),
+        "ThalassemiaBeta":  pe.ParticleParams("Thalassaemia β",   6.70, PALETTE["ThalassemiaBeta"],  "o", use_membrane=True, G0_mem_uNm=5.0,  G1_mem_uNm=6.0,  tau_mem_ms=0.10),
+        "Diabetes":         pe.ParticleParams("Diabetes",         7.82, PALETTE["Diabetes"],         "s", use_membrane=True, G0_mem_uNm=4.0,  G1_mem_uNm=5.5,  tau_mem_ms=0.22),
+        "SickleCell":       pe.ParticleParams("Sickle Cell",      7.60, PALETTE["SickleCell"],       "^", use_membrane=True, G0_mem_uNm=10.0, G1_mem_uNm=13.0, tau_mem_ms=0.35),
+        "Malaria":          pe.ParticleParams("Malaria",          7.40, PALETTE["Malaria"],          "D", use_membrane=True, G0_mem_uNm=15.0, G1_mem_uNm=20.0, tau_mem_ms=0.55),
+    }
+
+    fig, axes = plt.subplots(1, 3, figsize=(13.6, 4.1))
+
+    # Panel A: Cross-slot velocity field + hyperbolic trajectories
+    Xg, Yg, Ug, Vg = flow.velocity_grid(L_um=380, n=45)
+    spd_g = np.hypot(Ug, Vg) * 1e3
+    axes[0].contourf(Xg * 1e6, Yg * 1e6, spd_g, levels=16, cmap="Blues", alpha=0.55)
+    axes[0].streamplot(Xg * 1e6, Yg * 1e6, np.nan_to_num(Ug), np.nan_to_num(Vg),
+                       color="#334E68", density=1.1, linewidth=0.75, arrowsize=0.8)
+    for y0_u in [4.0, 15.0, 35.0]:
+        tr = pe.compute_trajectory(-280.0, y0_u, omega_rbc, dev, n_pts=400)
+        axes[0].plot(tr["x"] * 1e6, tr["y"] * 1e6, color="#B23A48", lw=1.4, alpha=0.85)
+    axes[0].scatter([0], [0], color="#B23A48", s=40, zorder=6, label="Stagnation point")
+    axes[0].set_xlim(-350, 350)
+    axes[0].set_ylim(-350, 350)
+    axes[0].set_aspect("equal")
+    axes[0].set_xlabel("x (µm)")
+    axes[0].set_ylabel("y (µm)")
+    axes[0].set_title("A. Cross-Slot Extensional Field (W = 290 µm)")
+    axes[0].legend(fontsize=7.5, loc="lower right", frameon=True, facecolor="white")
+
+    # Panel B: Predicted SLS viscoelastic creep response in plasma (mu=1.2 mPa.s, Omega=35 s^-1)
+    t_ms = np.linspace(0.0, 1.5, 400)
+    t_s = t_ms * 1e-3
+    cross_slot_summary = {}
+    for cond in CONDITIONS:
+        p = sls_conditions[cond]
+        eps = mech.sls_strain(t_s, p.G0_mem, p.G1_mem, p.tau_mem, p.R)
+        eps_ss = mech.equilibrium_strain(p)
+        t90_ms = mech.time_to_pct(p, 0.9) * 1e3
+        cross_slot_summary[cond] = {
+            "diameter_um": p.diameter_um,
+            "G_eff_Pa": float((p.G0_mem + p.G1_mem) / p.R),
+            "tau_mem_ms": p.tau_mem_ms,
+            "eps_ss_pct": float(100.0 * eps_ss),
+            "t90_ms": float(t90_ms),
+        }
+        ls = "-" if cond in STABLE_TRIO else "--"
+        axes[1].plot(t_ms, 100.0 * eps, color=PALETTE[cond], lw=1.8, ls=ls, label=LABELS[cond])
+    axes[1].set_xlabel("Stagnation-Zone Dwell Time (ms)")
+    axes[1].set_ylabel("Equatorial Strain ε(t) (%)")
+    axes[1].set_title("B. Predicted Cross-Slot Creep (μ=1.2 mPa·s, Ω=35 s⁻¹)")
+    axes[1].grid(True, alpha=0.5)
+    axes[1].legend(fontsize=7.3, frameon=True, facecolor="white", loc="right")
+
+    # Panel C: 2-Axis Diagnostic Plane (Rest SA:V vs. Cross-Slot Equilibrium Strain)
+    for cond in CONDITIONS:
+        sav_med = stats_matched["sa_to_vol"]["per_condition"][cond]["median"]
+        eps_ss_pct = cross_slot_summary[cond]["eps_ss_pct"]
+        axes[2].scatter([eps_ss_pct], [sav_med], color=PALETTE[cond], s=85, zorder=5, edgecolor="white", lw=0.9)
+        dx_off = 0.08 if cond != "Healthy" else -0.45
+        dy_off = 0.012 if cond not in ("SickleCell", "Diabetes") else -0.028
+        axes[2].text(eps_ss_pct + dx_off, sav_med + dy_off, SHORT_LABELS[cond],
+                     fontsize=8.0, fontweight="bold", color=PALETTE[cond])
+    axes[2].set_xlabel("Cross-Slot Equilibrium Strain ε_ss (%)")
+    axes[2].set_ylabel("Resting Surface-Area-to-Volume Ratio (µm⁻¹)")
+    axes[2].set_title("C. Unified 2-Axis Diagnostic Landscape")
+    axes[2].grid(True, alpha=0.5)
+
+    fig.tight_layout()
+    save_fig(fig, "fig0_cross_slot_device")
+
+    summary["cross_slot_device_predictions"] = cross_slot_summary
+    with open(OUT_DIR / "summary_tables.json", "w") as f:
+        json.dump(summary, f, indent=2)
 
     # =========================================================================
     # FIGURE 1: Numerical Stability & Cell Attrition Audit

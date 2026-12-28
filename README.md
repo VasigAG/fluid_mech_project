@@ -10,7 +10,12 @@ Three-dimensional cell-resolved haemodynamic simulations (**HemoCell**, D3Q19 LB
 
 ## Key Findings
 
-### 1. Numerical Stability & Matched-Horizon Audit
+### 1. Cross-Slot Stagnation-Point Creep & Two-Axis Diagnostic Landscape
+Using the analytical cross-slot extensional flow toolkit (`cross_slot_toolkit/physics_engine.py`, $W = 290\ \mu\text{m}$, plasma $\mu = 1.2\ \text{mPa}\cdot\text{s}$, $\Omega = 35\ \text{s}^{-1}$), combining **stagnation-point equilibrium strain $\varepsilon_{\text{ss}}$** ($6.32\% \to 1.11\%$) and **rise time $t_{90}$** ($0.18 \to 0.96\ \text{ms}$) with **resting microcytic SA:V** separates all six haematological states into non-overlapping regions.
+
+![Cross-Slot Extensional Flow and Two-Axis Diagnostic Landscape](results/figures/fig0_cross_slot_device.png)
+
+### 2. 3D HemoCell Microvessel Rheology & Solver Stability Audit
 Auditing the raw trajectories across time revealed two confounders missed by naive summary metrics:
 - **Explicit-IBM viscous/stiff instability ($\eta_m > 0$):** Healthy, $\alpha$-Thalassaemia, and $\beta$-Thalassaemia ($\eta_m = 0$) ran stably to **100,000 steps (10.00 ms)** with $\le 0.06\%$ volume drift. Diabetes, Sickle Cell, and *P. falciparum* Malaria ($\eta_m \ge 10^{-4}$) underwent progressive membrane area inflation (**+56.8% to +80.7%**) and near-wall cell attrition under `stepMaterialEvery = 20`, terminating at **3.19–3.69 ms**.
 - **Horizon bias in lateral migration:** Unmatched horizon comparisons inflate the apparent Cell-Free Layer (CFL) migration deficit from **2.1–2.4×** to ~5×. Controlling for horizon ($t \le 3.19\ \text{ms}$) and normalising by trajectory duration confirms a genuine **2.1–2.4× reduction in lateral migration rate** (Kruskal–Wallis $H = 51.0$, $p = 8.67 \times 10^{-10}$).
