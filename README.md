@@ -1,43 +1,59 @@
 # Mechanical Biomarker Extraction from Pathological Red Blood Cells
 
-Computational biomechanics study of pathological red blood cells (RBCs) using the HEMOCELL framework, focused on extracting mechanically meaningful biomarkers relevant to cross-slot microfluidic diagnostics and stagnation-point extensional flow experiments.
+Three-dimensional cell-resolved haemodynamic simulations (**HemoCell**, D3Q19 LBM + Immersed Boundary Method) of red blood cell (RBC) transport in a cylindrical microvessel ($R = 12.5\ \mu\text{m}$, $Re = 0.5$, $\Delta x = 0.5\ \mu\text{m}$, $\Delta t = 10^{-7}\ \text{s}$) across six literature-parameterised haematological conditions (**138,189** cell-state observations across **594** trajectories).
+
+- **Full Technical Report (PDF):** [`report/rbc_biomechanics_report.pdf`](report/rbc_biomechanics_report.pdf) ([LaTeX source](report/rbc_biomechanics_report.tex))
+- **Reproducible Analysis Pipeline:** [`src/analyze_rbc.py`](src/analyze_rbc.py)
+- **Machine-Readable Statistics:** [`results/summary_tables.json`](results/summary_tables.json)
 
 ---
 
-## Overview
+## Key Findings
 
-This project simulates deformable RBC transport in microvascular-scale flow using:
+### 1. Numerical Stability & Matched-Horizon Audit
+Auditing the raw trajectories across time revealed two confounders missed by naive summary metrics:
+- **Explicit-IBM viscous/stiff instability ($\eta_m > 0$):** Healthy, $\alpha$-Thalassaemia, and $\beta$-Thalassaemia ($\eta_m = 0$) ran stably to **100,000 steps (10.00 ms)** with $\le 0.06\%$ volume drift. Diabetes, Sickle Cell, and *P. falciparum* Malaria ($\eta_m \ge 10^{-4}$) underwent progressive membrane area inflation (**+56.8% to +80.7%**) and near-wall cell attrition under `stepMaterialEvery = 20`, terminating at **3.19–3.69 ms**.
+- **Horizon bias in lateral migration:** Unmatched horizon comparisons inflate the apparent Cell-Free Layer (CFL) migration deficit from **2.1–2.4×** to ~5×. Controlling for horizon ($t \le 3.19\ \text{ms}$) and normalising by trajectory duration confirms a genuine **2.1–2.4× reduction in lateral migration rate** (Kruskal–Wallis $H = 51.0$, $p = 8.67 \times 10^{-10}$).
 
-- **HEMOCELL v2.x**
-- **Lattice Boltzmann Method (LBM)**
-- **Immersed Boundary Method (IBM)**
+![Numerical Stability and Cell Attrition Audit](results/figures/fig1_stability_and_attrition.png)
 
-The goal is to establish biomechanical phenotype signatures for different haematological conditions and identify features that could be measured experimentally in a cross-slot microfluidic device using optical imaging.
+### 2. Artifact-Free Microcytic Separation (100,000-Step Stable Trio)
+Across the three fully converged 100k-step runs ($n = 425$ cells: Healthy, Thal-$\alpha$, Thal-$\beta$):
+- **Surface-area-to-volume ratio (SA:V)** separates all three states cleanly ($1.679 \to 1.850 \to 1.893\ \mu\text{m}^{-1}$; Cliff's $\delta = -0.955$ to $-0.997$, $p_{\text{Holm}} < 10^{-41}$).
+- **Equilibrium deformability index ($\text{DI} = \sigma_A / \bar{A}$)** decreases monotonically with spectrin stiffening ($0.0179 \to 0.0135 \to 0.0118$; $p_{\text{Holm}} \le 9.6 \times 10^{-3}$).
+- **5-fold cross-validated Random Forest** achieves **99.8% accuracy (macro-F1 0.998)** with full features, dropping to **24.9%** when geometric features (volume, SA:V) are ablated — showing that gentle Poiseuille shear ($Re = 0.5$) separates thalassaemias primarily via geometry, whereas isolating elastic modulus independently requires higher-strain extensional flow.
 
-The simulated disease states are:
-
-- Healthy RBCs
-- Sickle Cell Disease
-- Thalassaemia α
-- Thalassaemia β
-- Malaria (*P. falciparum*)
-- Diabetes Mellitus
+![PCA and 5-Fold Cross-Validation](results/figures/fig4_pca_and_classification.png)
 
 ---
 
-# Scientific Motivation
+## Repository Structure
 
-Mechanical properties of RBCs encode clinically important information:
+```text
+.
+├── master_rbc_dataset.csv          # 138,189 3D cell-state observations across 6 conditions
+├── rbc_cell_features.csv           # Original per-cell trajectory summaries (594 cells)
+├── src/
+│   └── analyze_rbc.py              # Full stability audit, non-parametric stats, PCA/CV & figure generator
+├── results/
+│   ├── summary_tables.json         # Exact Kruskal-Wallis, Holm-adjusted Mann-Whitney U, Cliff's delta & CV scores
+│   └── figures/                    # Vector PDF and 300-DPI PNG figures
+└── report/
+    ├── rbc_biomechanics_report.tex # LaTeX technical report
+    └── rbc_biomechanics_report.pdf # Compiled PDF report
+```
 
-| Property | Diagnostic relevance |
-|---|---|
-| Membrane deformability | Sickle cell rigidity, malaria infection |
-| Volume variability | Osmotic instability |
-| Lateral migration | Cell-free layer formation |
-| Tortuosity | Flow disruption |
-| Speed fluctuations | Near-wall rheological instability |
-| Surface-area-to-volume ratio | Microcytic morphology |
+## Reproduce
 
-The project aims to determine whether these features can be extracted non-invasively using extensional microfluidic flow.
+```bash
+pip install -r requirements.txt
+python src/analyze_rbc.py
+```
 
----
+## Authors
+
+- **Vasig A G** (`MD25B047`)
+- **Swapnil Swain** (`MD25B029`)
+- **Selvin Palejkar** (`MD25B037`)
+
+*Biofluid Mechanics coursework project, Dept. of Medical Sciences and Technology, IIT Madras (Instructor: Prof. Srikanth Vedantam).*
