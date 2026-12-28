@@ -40,11 +40,11 @@
 
 \section{Physical Motivation}
 
-Deforming a single RBC under known hydrodynamic stress is a mechanical creep test. In a cross-slot microfluidic channel, two opposing inflows generate planar extensional flow $\mathbf{v} = \Omega(-x\,\hat{\mathbf{i}} + y\,\hat{\mathbf{j}})$ with a homogeneous strain rate $\Omega$ around a central stagnation point. For a linear Kelvin--Voigt viscoelastic particle of shear modulus $G_0$ and retardation time $\tau = \eta / G_0$ in fluid viscosity $\mu$, the equatorial strain follows
+Deforming a single RBC under known hydrodynamic stress is a mechanical creep test. In a cross-slot microfluidic channel (Mamaghani \& Dahl, 2024), two opposing inflows generate planar extensional flow $\mathbf{v} = \Omega(-x\,\hat{\mathbf{i}} + y\,\hat{\mathbf{j}})$ with a homogeneous strain rate $\Omega$ around a central stagnation point. Following Murata (1981) via the elastic--viscoelastic correspondence principle, for a linear Kelvin--Voigt viscoelastic particle of shear modulus $G_0$ and retardation time $\tau = \eta / G_0$ in fluid viscosity $\mu$, the equatorial strain follows
 \begin{equation}
   \varepsilon(t) = \frac{5}{2}\frac{\mu \Omega}{G_0}\left(1 - e^{-t/\tau}\right),
 \end{equation}
-so optical trajectory tracking near the stagnation point can in principle invert both elastic stiffness and viscous damping without chemical labelling.
+so optical trajectory tracking near the stagnation point can in principle invert both elastic stiffness and viscous damping without chemical labelling. An accompanying analytical cross-slot creep and diagnostic toolkit (\texttt{cross\_slot\_toolkit/}) implements this planar extensional flow field and Kelvin--Voigt / SLS membrane response directly.
 
 Because fabricating and optically calibrating a $290\ \mu\text{m}$ cross-slot chip was outside the course timeline, we used cell-resolved 3D haemodynamic simulation (\textsc{HemoCell}) to test a narrower, falsifiable question: \textit{given literature-measured constitutive parameters for six haematological states, which single-cell trajectory features separate reliably in confined microvascular flow, and where do solver numerics break down?}
 
@@ -168,6 +168,8 @@ Restricting analysis to the fully converged $100{,}000$-step trio ($n = 425$ cel
 \section*{References}
 \small
 \begin{enumerate}
+  \item Ghanbarpour Mamaghani, S., \& Dahl, J.\ B.\ (2024). Microfluidic creep experiment for measuring linear viscoelastic mechanical properties of microparticles in a cross-slot extensional flow device. \textit{bioRxiv} 2024.08.07.607090.
+  \item Murata, T.\ (1981). Deformation of an elastic particle suspended in an arbitrary Stokes flow. \textit{Journal of the Physical Society of Japan}, 50, 1009--1016.
   \item Fedosov, D.\ A., Caswell, B., \& Karniadakis, G.\ E.\ (2010). A multiscale red blood cell model with accurate mechanics, rheology, and dynamics. \textit{Biophysical Journal}, 98(11), 2515--2525.
   \item Z\'avodszky, G., van Rooij, B., Azizi, V., \& Hoekstra, A.\ (2017). Cellular level in-silico modeling of blood rheology with an improved material model for red blood cells. \textit{Frontiers in Physiology}, 8, 563.
   \item Mills, J.\ P., Qie, L., Dao, M., Lim, C.\ T., \& Suresh, S.\ (2005). Effect of \textit{Plasmodium falciparum} infection on the mechanical properties of adult human red blood cells. \textit{Microfluidics and Nanofluidics}, 1(4), 300--308.

@@ -33,6 +33,10 @@ Across the three fully converged 100k-step runs ($n = 425$ cells: Healthy, Thal-
 .
 ├── master_rbc_dataset.csv          # 138,189 3D cell-state observations across 6 conditions
 ├── rbc_cell_features.csv           # Original per-cell trajectory summaries (594 cells)
+├── cross_slot_toolkit/             # Analytical cross-slot stagnation-point creep & diagnostic GUI (Mamaghani & Dahl 2024)
+│   ├── physics_engine.py           # Extensional flow field, Kelvin-Voigt / SLS membrane solver & parameter sweep
+│   ├── main_gui.py                 # 6-tab interactive PySide6/PyQt5 research GUI
+│   └── README.txt                  # Usage & calibration notes (agarose vs. RBC plasma)
 ├── src/
 │   └── analyze_rbc.py              # Full stability audit, non-parametric stats, PCA/CV & figure generator
 ├── results/
